@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЦБ Ордена Алетейи — Проверка билета $CSHT</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #171a21;
+    --border: #2a2f3a;
+    --text: #e6e8ec;
+    --muted: #8b949e;
+    --blue-glow: rgba(26, 75, 156, 0.35);
+    --gold: #d4af37;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .terminal {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .header {
+    background: #12141a;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .header-sub {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .header-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+    margin-top: 3px;
+  }
+  .scanner-box { padding: 40px 20px; text-align: center; }
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .scan-text { font-family: monospace; font-size: 13px; color: #60a5fa; }
+  .vault-content { display: none; padding: 18px; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #12141a;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    font-size: 12px;
+  }
+  .nominal-badge { font-weight: 800; color: var(--gold); font-size: 14px; }
+  .status-ok { color: #4ade80; font-family: monospace; font-weight: 600; }
+  .image-wrapper {
+    position: relative;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #090a0d;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .image-wrapper img { width: 100%; height: auto; display: block; }
+  .error-msg { padding: 30px 16px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .blue-stamp {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    border: 2.5px solid #2563eb;
+    color: #3b82f6;
+    background: rgba(15, 23, 42, 0.82);
+    padding: 5px 10px;
+    font-family: 'Courier New', monospace;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transform: rotate(-6deg);
+    box-shadow: 0 0 15px var(--blue-glow);
+    pointer-events: none;
+  }
+  .caption {
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    background: #12141a;
+    padding: 12px;
+    border-radius: 8px;
+    border-left: 3px solid #2563eb;
+  }
+  .switcher { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); text-align: center; }
+  .switcher-label { font-size: 11px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .btn-group { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    background: #1f242d;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover, .btn.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="terminal">
+  <div class="header">
+    <div class="header-sub">Corporate Unfiltered Meme Shit</div>
+    <div class="header-title">ЦЕНТРОБАНК ОРДЕНА АЛЕТЕЙИ</div>
+  </div>
+
+  <div class="scanner-box" id="scanner">
+    <div class="spinner"></div>
+    <div class="scan-text">Сверка синего оттиска казначейства...</div>
+  </div>
+
+  <div class="vault-content" id="vault">
+    <div class="meta-bar">
+      <span class="nominal-badge" id="nominal-title">1 $CSHT</span>
+      <span class="status-ok">● ПОДЛИННИК</span>
+    </div>
+
+    <div class="image-wrapper" id="img-container">
+      <img id="meme-img" src="" alt="Архив Алетейи">
+      <div class="blue-stamp">ПОДТВЕРЖДЕНО<br>ЦБ АЛЕТЕЙИ</div>
+    </div>
+
+    <div class="caption" id="meme-desc">
+      Билет обеспечен золотым запасом отборного корпоративного мемного дерьма.
+    </div>
+
+    <div class="switcher">
+      <div class="switcher-label">Проверить другой номинал</div>
+      <div class="btn-group">
+        <button class="btn" onclick="selectBanknote('1')">1 $CSHT</button>
+        <button class="btn" onclick="selectBanknote('16')">16 $CSHT</button>
+        <button class="btn" onclick="selectBanknote('32')">32 $CSHT</button>
+        <button class="btn" onclick="selectBanknote('300')">300 $CSHT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BANKNOTES = {
+    '1': {
+      title: '1 $CSHT • Разменный билет',
+      desc: 'Базовый эквивалент одного офисного хокку. Выдаётся за регулярную фиксацию душноты.'
+    },
+    '16': {
+      title: '16 $CSHT • Казначейский билет',
+      desc: 'Стандарт визуального творчества. Подтверждено синей печатью Ордена Алетейи.'
+    },
+    '32': {
+      title: '32 $CSHT • Слайдовый фонд',
+      desc: 'Элитный номинал за интерактивный сценарий. Хранить вдали от глаз HR-отдела.'
+    },
+    '300': {
+      title: '300 $CSHT • Dungeon Master Edition',
+      desc: 'Легендарный золотой стандарт. Предъявитель сего билета обладает абсолютным иммунитетом от пятничных созвонов.'
+    }
+  };
+
+  const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG'];
+
+  function loadImageWithFallback(code, imgElement, container) {
+    let index = 0;
+    const oldErr = container.querySelector('.error-msg');
+    if (oldErr) oldErr.remove();
+    imgElement.style.display = 'block';
+
+    const fileName = 'ALET' + code;
+
+    function tryNext() {
+      if (index >= EXTENSIONS.length) {
+        imgElement.style.display = 'none';
+        const err = document.createElement('div');
+        err.className = 'error-msg';
+        err.innerHTML = `Файл <b>${fileName}.jpg</b> не найден в репозитории.<br>Загрузите картинку с именем <b>${fileName}</b> рядом с index.html.`;
+        container.appendChild(err);
+        return;
+      }
+      imgElement.src = `${fileName}.${EXTENSIONS[index]}`;
+      index++;
+    }
+
+    imgElement.onerror = tryNext;
+    tryNext();
+  }
+
+  function renderBanknote(code) {
+    const data = BANKNOTES[code] || {
+      title: `${code} $CSHT • Спецвыпуск`,
+      desc: 'Официальный билет закрытого клуба Ордена Алетейи.'
+    };
+
+    document.getElementById('nominal-title').textContent = data.title;
+    document.getElementById('meme-desc').textContent = data.desc;
+
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.startsWith(code + ' '));
+    });
+
+    const img = document.getElementById('meme-img');
+    const container = document.getElementById('img-container');
+    loadImageWithFallback(code, img, container);
+  }
+
+  function selectBanknote(code) {
+    const url = new URL(window.location);
+    url.searchParams.set('b', code);
+    window.history.replaceState({}, '', url);
+    renderBanknote(code);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('b') || '1';
+
+    setTimeout(() => {
+      document.getElementById('scanner').style.display = 'none';
+      document.getElementById('vault').style.display = 'block';
+      renderBanknote(code);
+    }, 900);
+  });
+</script>
+
+</body>
+</html>
