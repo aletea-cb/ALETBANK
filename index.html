@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>ЦБ Программы Алетейя — Проверка билета $CSHT</title>
 <style>
   :root {
@@ -129,7 +130,7 @@
     background: #1f242d;
     color: var(--text);
     border: 1px solid var(--border);
-    padding: 6px 12px;
+    padding: 8px 14px;
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
@@ -169,10 +170,10 @@
     <div class="switcher">
       <div class="switcher-label">Проверить другой номинал</div>
       <div class="btn-group">
-        <button class="btn" onclick="selectBanknote('1')">1 $CSHT</button>
-        <button class="btn" onclick="selectBanknote('10')">10 $CSHT</button>
-        <button class="btn" onclick="selectBanknote('100')">100 $CSHT</button>
-        <button class="btn" onclick="selectBanknote('1000')">1000 $CSHT</button>
+        <button class="btn" data-code="1" onclick="selectBanknote('1')">1 $CSHT</button>
+        <button class="btn" data-code="10" onclick="selectBanknote('10')">10 $CSHT</button>
+        <button class="btn" data-code="100" onclick="selectBanknote('100')">100 $CSHT</button>
+        <button class="btn" data-code="1000" onclick="selectBanknote('1000')">1000 $CSHT</button>
       </div>
     </div>
   </div>
@@ -207,17 +208,19 @@
     imgElement.style.display = 'block';
 
     const fileName = 'ALET' + code;
+    const cacheBuster = '?v=' + Date.now();
 
     function tryNext() {
       if (index >= EXTENSIONS.length) {
+        imgElement.onerror = null;
         imgElement.style.display = 'none';
         const err = document.createElement('div');
         err.className = 'error-msg';
-        err.innerHTML = `Файл <b>${fileName}.jpg</b> не найден в репозитории.<br>Загрузите картинку с именем <b>${fileName}</b> рядом с index.html.`;
+        err.innerHTML = `Файл <b>${fileName}.jpg</b> не найден в репозитории.<br>Проверьте имя файла рядом с index.html.`;
         container.appendChild(err);
         return;
       }
-      imgElement.src = `${fileName}.${EXTENSIONS[index]}`;
+      imgElement.src = `${fileName}.${EXTENSIONS[index]}${cacheBuster}`;
       index++;
     }
 
@@ -226,8 +229,9 @@
   }
 
   function renderBanknote(code) {
-    const data = BANKNOTES[code] || {
-      title: `${code} $CSHT • Спецвыпуск`,
+    const cleanCode = String(code).trim();
+    const data = BANKNOTES[cleanCode] || {
+      title: `${cleanCode} $CSHT • Спецвыпуск`,
       desc: 'Официальный билет Программы Алетейя.'
     };
 
@@ -235,18 +239,20 @@
     document.getElementById('meme-desc').textContent = data.desc;
 
     document.querySelectorAll('.btn').forEach(btn => {
-      btn.classList.toggle('active', btn.textContent.startsWith(code + ' '));
+      btn.classList.toggle('active', btn.getAttribute('data-code') === cleanCode);
     });
 
     const img = document.getElementById('meme-img');
     const container = document.getElementById('img-container');
-    loadImageWithFallback(code, img, container);
+    loadImageWithFallback(cleanCode, img, container);
   }
 
   function selectBanknote(code) {
-    const url = new URL(window.location);
-    url.searchParams.set('b', code);
-    window.history.replaceState({}, '', url);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('b', code);
+      window.history.replaceState({}, '', url);
+    } catch (e) {}
     renderBanknote(code);
   }
 
@@ -258,7 +264,7 @@
       document.getElementById('scanner').style.display = 'none';
       document.getElementById('vault').style.display = 'block';
       renderBanknote(code);
-    }, 900);
+    }, 800);
   });
 </script>
 
