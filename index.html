@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ЦБ Ордена Алетейи — Проверка билета $CSHT</title>
+<title>ЦБ Программы Алетейя — Проверка билета $CSHT</title>
 <style>
   :root {
     --bg: #0f1115;
@@ -143,7 +143,7 @@
 <div class="terminal">
   <div class="header">
     <div class="header-sub">Corporate Unfiltered Meme Shit</div>
-    <div class="header-title">ЦЕНТРОБАНК ОРДЕНА АЛЕТЕЙИ</div>
+    <div class="header-title">ЦЕНТРОБАНК ПРОГРАММЫ АЛЕТЕЙЯ</div>
   </div>
 
   <div class="scanner-box" id="scanner">
@@ -158,7 +158,7 @@
     </div>
 
     <div class="image-wrapper" id="img-container">
-      <img id="meme-img" src="" alt="Архив Алетейи">
+      <img id="meme-img" src="" alt="Архив Программы Алетейя">
       <div class="blue-stamp">ПОДТВЕРЖДЕНО<br>ЦБ АЛЕТЕЙИ</div>
     </div>
 
@@ -182,19 +182,19 @@
   const BANKNOTES = {
     '1': {
       title: '1 $CSHT • Разменный билет',
-      desc: 'Базовый эквивалент одного офисного хокку. Выдаётся за регулярную фиксацию душноты.'
+      desc: 'Стоимость одного хокку с низкой оценкой сложности, но без воды.'
     },
     '10': {
       title: '10 $CSHT • Десятичный стандарт',
-      desc: 'Ходовой билет среднего звена. Подтверждено синей печатью Ордена Алетейи.'
+      desc: 'Стоимость одного достойного хокку.'
     },
     '100': {
       title: '100 $CSHT • Казначейский резерв',
-      desc: 'Крупный номинал за шедевры визуала и сценки. Хранить вдали от глаз HR-отдела.'
+      desc: 'Стоимость одной картинки со средней оценкой сложности, но без воды.'
     },
     '1000': {
-      title: '1000 $CSHT • Золотой слиток Ордена',
-      desc: 'Высший номинал Центрального банка. Предъявитель сего билета обладает абсолютным иммунитетом от пятничных созвонов.'
+      title: '1000 $CSHT • Высший номинал Программы',
+      desc: 'Стоимость трёх экшен-слайдов высокого уровня без воды.'
     }
   };
 
@@ -228,7 +228,7 @@
   function renderBanknote(code) {
     const data = BANKNOTES[code] || {
       title: `${code} $CSHT • Спецвыпуск`,
-      desc: 'Официальный билет закрытого клуба Ордена Алетейи.'
+      desc: 'Официальный билет Программы Алетейя.'
     };
 
     document.getElementById('nominal-title').textContent = data.title;
